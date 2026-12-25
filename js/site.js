@@ -42,7 +42,8 @@
       return;
     }
     if (page === 'contact') { F.place(m ? 0.7 : 0.62, m ? 0.75 : 0, m ? 0.55 : fit(0.62, 0.95), snap); return; }
-    if (m) { var deep = form === 'foresight' || form === 'providence'; F.place(deep ? -0.09 : 0, page === 'home' ? 0.36 : 0.42, deep ? fit(0.64, 0.36) : wide ? fit(0.8, 0.42) : fit(0.84, 0.42), snap); return; }
+    if (m) { if (form === 'face') { F.place(0.02, 0.4, fit(0.86, 0.4), snap); return; } var deep = form === 'foresight' || form === 'providence'; F.place(deep ? -0.09 : 0, page === 'home' ? 0.36 : 0.42, deep ? fit(0.64, 0.36) : wide ? fit(0.8, 0.42) : fit(0.84, 0.42), snap); return; }
+    if (form === 'face') { F.place(0.44, -0.04, fit(0.5, 0.84), snap); return; }
     if (form === 'providence') { F.place(0.3, 0, fit(0.36, 0.7), snap); return; }
     if (live && form === 'seal' && +live.dataset.stage > 0 && +live.dataset.stage < 8) { F.place(0.42, -0.07, fit(0.48, 0.74), snap); return; }
     if (wide) F.place(form === 'year' ? 0.42 : 0.4, 0, form === 'year' ? fit(0.46, 0.8) : fit(0.42, 0.74), snap);

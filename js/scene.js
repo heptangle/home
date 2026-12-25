@@ -242,6 +242,16 @@
   forms.pin = cloud('pin');
   forms.bubble = cloud('bubble');
 
+  /* the portrait on the About page, one dot to one point */
+  forms.face = function () {
+    var S = window.HEPT_SHAPES.face, n = S.length / 3, f = 0;
+    for (var k = 0; k < N; k++) {
+      if (isDust(k)) { dust(k, 0.2); continue; }
+      var j = k * 4, q = (f++ % n) * 3, w = N > n * 1.5 ? 0.0035 : 0.001;
+      put(k, S[q] / 1000 + (rnd[j] - .5) * w, S[q + 1] / 1000 + (rnd[j + 1] - .5) * w, S[q + 2] / 1000 - 0.1, INK, N > n * 1.5 ? 0.85 : 0.92);
+    }
+  };
+
   /* how each shape sits: base tilt, whether it turns, how much it breathes */
   var POSE = {
     seal: { rx: -0.16, ry: 0, spin: 0.075 },
@@ -249,6 +259,7 @@
     forecast: { rx: 0.1, ry: -0.34, spin: 0, sway: 0.16 },
     foresight: { rx: 0.12, ry: -0.42, spin: 0, sway: 0.3 },
     providence: { rx: 0.16, ry: -0.78, spin: 0, sway: 0.2 },
+    face: { rx: 0, ry: 0, spin: 0, sway: 0.1 },
     year: { rx: 0, ry: -0.1, spin: 0, sway: 0.09 },
     pin: { rx: 0, ry: 0, spin: 0, sway: 0.34 },
     bubble: { rx: 0, ry: -0.12, spin: 0, sway: 0.2 }
@@ -344,7 +355,7 @@
   };
 
   /* ---------- choosing a shape ---------- */
-  var current = '', opts = {}, pose = POSE.seal, spin = 0, spinV = 0, spinTo = null, rx = 0, ry = 0;
+  var current = '', opts = {}, pose = POSE.seal, spin = 0, spinV = 0, spinTo = null, rx = 0, ry = 0, sizeTo = 1, size = 1, px0 = 2;
   api.show = function (name, o) {
     o = o || {};
     var key = name + '|' + (o.stage || 0) + '|' + (o.year || '') + '|' + (o.fade || 1);
@@ -357,7 +368,8 @@
       var want = name === 'seal' ? (o.stage - 1) * STEP : 0;
       spinTo = want + Math.round((spin - want) / 6.28318) * 6.28318;
     }
-    mat.uniforms.uAir.value = o.stage === 6 ? 0.02 : 0.0035;
+    mat.uniforms.uAir.value = o.stage === 6 ? 0.02 : name === 'face' ? 0.0012 : 0.0035;
+    sizeTo = name === 'face' && small ? 0.85 : 1;
     if (reduced) { pos.set(tgt); col.set(tcol); vel.fill(0); if (spinTo !== null) spin = spinTo; pAttr.needsUpdate = cAttr.needsUpdate = true; }
     wake();
   };
@@ -367,7 +379,7 @@
     var pr = Math.min(devicePixelRatio || 1, 2);
     renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false);
     cam.aspect = aspect(); cam.updateProjectionMatrix();
-    mat.uniforms.uPx.value = pr * Math.max(1.5, Math.min(2.35, innerHeight / 430));
+    px0 = pr * Math.max(1.5, Math.min(2.35, innerHeight / 430));
     api.key = api.key; wake();
   }
   addEventListener('resize', resize);
@@ -418,6 +430,7 @@
     group.rotation.set(rx, ry, spin);
     group.updateMatrixWorld(true);
     if (!reduced) step(dt);
+    size += (sizeTo - size) * e; mat.uniforms.uPx.value = px0 * size;
     mat.uniforms.uT.value = reduced ? 0 : T;
     renderer.render(scene, cam);
     if (api.onframe) api.onframe();
